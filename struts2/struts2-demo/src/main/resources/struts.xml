@@ -3,59 +3,91 @@
     "-//Apache Software Foundation//DTD Struts Configuration 2.5//EN"
     "https://struts.apache.org/dtds/struts-2.5.dtd">
 <struts>
-<constant name="struts.objectFactory" value="spring"/>
-<package name="default" extends ="struts-default">
-   <interceptors>
-   <interceptor name="accountSecurity" class="com.training.interceptor.AccountSecurityInterceptor"/>
-   <interceptor name="roleInterceptor"
-        class="com.training.interceptor.RoleInterceptor"/>
-   <interceptor-stack name="customStack">
-   <interceptor-ref name ="accountSecurity"/>
-   <interceptor-ref name ="defaultStack"/>
-   </interceptor-stack>
-   </interceptors>
-  
-   
-   
-   <!-- Login Action -->
-   <action  name="login" class ="loginAction">
-   
-   <result name="admin" type="redirectAction">adminDashboard</result>
-   <result name="customer" type="redirectAction">customerDashboard</result>
-  
-   <result name="error">/unauthorized.jsp</result>
-  
-    </action> 
-   
-   <!-- Admin Protected -->
-   <action  name="adminDashboard" class ="com.training.action.AdminDashboardAction">
-   <interceptor-ref name="roleInterceptor">
-   <param name="requiredRole">ADMIN</param>
-   </interceptor-ref>
-   
-   <interceptor-ref name="defaultStack"/>
-   <result> /admin.jsp</result>
-   <result name="unauthorized">/unauthorized.jsp</result>
-  
-    </action>
-    
-       <!-- customer Protected -->
-   <action  name="customerDashboard" class ="com.training.action.CustomerDashboardAction">
-   <interceptor-ref name="roleInterceptor">
-   <param name="requiredRole">CUSTOMER</param>
-   </interceptor-ref>
-   
-   <interceptor-ref name="defaultStack"/>
-   <result> /customer.jsp</result>
-   <result name="unauthorized">/unauthorized.jsp</result>
-  
-    </action>
-    
-    
-    
+	<constant name="struts.objectFactory" value="spring" />
+	<constant name="struts.devMode" value="true" />
+	<package name="default" extends="struts-default">
+		<interceptors>
+			<interceptor name="accountSecurity"
+				class="com.training.interceptor.AccountSecurityInterceptor" />
+			<interceptor name="roleInterceptor"
+				class="com.training.interceptor.RoleInterceptor" />
+			<interceptor-stack name="customStack">
+				<interceptor-ref name="accountSecurity" />
+				<interceptor-ref name="defaultStack" />
+			</interceptor-stack>
+		</interceptors>
 
 
-</package>
+
+		<!-- Login Action -->
+		<action name="login" class="loginAction">
+
+			<result name="admin" type="chain">addProduct</result>
+			<result name="customer" type="chain">customerDashboard</result>
+
+			<result name="error">/unauthorized.jsp</result>
+
+		</action>
+
+		<!-- Admin Protected -->
+		<!-- <action name="adminDashboard" class ="com.training.action.AdminDashboardAction"> 
+			<interceptor-ref name="roleInterceptor"> <param name="requiredRole">ADMIN</param> 
+			</interceptor-ref> <interceptor-ref name="defaultStack"/> <result> /admin.jsp</result> 
+			<result name="unauthorized">/unauthorized.jsp</result> </action> -->
+
+		<!-- Load Add Product Page -->
+		<action name="addProduct"
+			class="com.training.action.ProductDashboardAction">
+
+			<interceptor-ref name="roleInterceptor">
+				<param name="requiredRole">ADMIN</param>
+			</interceptor-ref>
+
+			<interceptor-ref name="defaultStack" />
+
+			<result name="success">/addProduct.jsp</result>
+		</action>
+
+
+		<!-- Save Product -->
+		<action name="saveProduct"
+			class="com.training.action.ProductDashboardAction"
+			method="saveProduct">
+
+			<interceptor-ref name="roleInterceptor">
+				<param name="requiredRole">ADMIN</param>
+			</interceptor-ref>
+
+			<interceptor-ref name="defaultStack" />
+
+			<result name="success" type="redirect">addProduct</result>
+		</action>
+		
+		<action name="logout" class="com.training.action.LogoutAction">
+    <result name="success" type="redirect">/login.jsp</result>
+</action>
+
+		<!-- customer Protected -->
+		<action name="customerDashboard"
+			class="com.training.action.CustomerDashboardAction">
+			<interceptor-ref name="roleInterceptor">
+				<param name="requiredRole">CUSTOMER</param>
+			</interceptor-ref>
+
+			<interceptor-ref name="defaultStack" />
+			<result> /customer.jsp</result>
+			<result name="unauthorized">/unauthorized.jsp</result>
+
+		</action>
+			<action name="logout" class="com.training.action.LogoutAction">
+    <result name="success" type="redirect">/login.jsp</result>
+</action>
+
+
+
+
+
+	</package>
 
 
 </struts>

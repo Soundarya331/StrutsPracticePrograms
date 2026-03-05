@@ -6,31 +6,49 @@ import org.apache.struts2.ServletActionContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.opensymphony.xwork2.ActionContext;
 import com.opensymphony.xwork2.ActionSupport;
+import com.opensymphony.xwork2.ModelDriven;
+import com.opensymphony.xwork2.util.ValueStack;
 import com.training.dao.UserDAO;
 import com.training.entity.User;
 
 
 @Component("loginAction")
-public class LoginAction extends ActionSupport {
+public class LoginAction extends ActionSupport implements ModelDriven<User>{
 	
-	private String username;
-	private String password;
+	
+	private User user = new User();
+	public User getUser() {
+		return user;
+	}
+	public void setUser(User user) {
+		this.user = user;
+	}
 	@Autowired
     private UserDAO userDAO; 
+	
 	 public String execute() {
+		 
+		 ValueStack stack = ActionContext.getContext().getValueStack();
+	
 
 	      
-	        User user = userDAO.validateUser(username, password);
+	       User userDb = userDAO.validateUser(user.getUsername(), user.getPassword());
 
 	        if (user != null) {
 
-	            HttpSession session = ServletActionContext
-	                                    .getRequest()
-	                                    .getSession();
-
-	            session.setAttribute("user", user.getUsername());
-	            session.setAttribute("role", user.getRole());
+	        	//ActionContext.getContext().getValueStack().push(user);
+	        	
+	        	user.setRole(userDb.getRole());
+				
+				  HttpSession session = ServletActionContext .getRequest() .getSession();
+				 
+				  session.setAttribute("user", user.getUsername()); 
+				  session.setAttribute("role", user.getRole());
+				 
+				 	            
+	            	
 
 	            if ("ADMIN".equalsIgnoreCase(user.getRole())) {
 	                return "admin";
@@ -43,29 +61,14 @@ public class LoginAction extends ActionSupport {
 
 	        return ERROR;
 	    }
-	public String getUsername() {
-        return username;
-    }
 
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-//    public void setUserDAO(UserDAO userDAO) {
-//        this.userDAO = userDAO;
-//    }
-//
-//    public UserDAO getUserDAO() {
-//        return userDAO;
-//    }
-	
+		
+	@Override
+	public User getModel() {
+		
+		
+		return user;
+	}
 
 	
 

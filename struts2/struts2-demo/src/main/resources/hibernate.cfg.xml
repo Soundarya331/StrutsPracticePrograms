@@ -25,6 +25,7 @@
         
         
         <mapping class="com.training.entity.User"/>
+        <mapping class="com.training.entity.Product"/>
 
     </session-factory>
 </hibernate-configuration>
